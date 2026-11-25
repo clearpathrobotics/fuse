@@ -51,7 +51,6 @@ catkin_package(
   LIBRARIES
     ${PROJECT_NAME}
   CATKIN_DEPENDS
-    cpr_scalopus
     fuse_constraints
     fuse_core
     fuse_graphs
@@ -73,6 +72,7 @@ catkin_package(
     Boost
     CERES
     EIGEN3
+    cpr_scalopus
 )
 
 set(ROSLINT_CPP_OPTS "--filter=-build/c++11,-runtime/references")

@@ -2,7 +2,6 @@ cmake_minimum_required(VERSION 3.16.3)
 project(fuse_optimizers)
 
 set(build_depends
-  cpr_scalopus
   diagnostic_updater
   fuse_constraints
   fuse_core
@@ -15,6 +14,7 @@ set(build_depends
 )
 
 find_package(catkin REQUIRED COMPONENTS
+  cpr_scalopus
   ${build_depends}
 )
 
@@ -27,6 +27,8 @@ catkin_package(
     ${PROJECT_NAME}
   CATKIN_DEPENDS
     ${build_depends}
+  DEPENDS
+    cpr_scalopus
 )
 
 ###########
