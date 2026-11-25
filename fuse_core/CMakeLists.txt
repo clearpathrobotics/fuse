@@ -2,13 +2,13 @@ cmake_minimum_required(VERSION 3.16.3)
 project(fuse_core)
 
 set(build_depends
-  cpr_scalopus
   fuse_msgs
   pluginlib
   roscpp
 )
 
 find_package(catkin REQUIRED COMPONENTS
+  cpr_scalopus
   ${build_depends}
 )
 find_package(Boost REQUIRED COMPONENTS serialization)
@@ -23,6 +23,7 @@ catkin_package(
   CATKIN_DEPENDS
     ${build_depends}
   DEPENDS
+    cpr_scalopus
     Boost
     CERES
     EIGEN3
