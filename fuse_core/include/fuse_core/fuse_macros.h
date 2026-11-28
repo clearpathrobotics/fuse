@@ -55,7 +55,9 @@
 #ifndef FUSE_CORE_FUSE_MACROS_H
 #define FUSE_CORE_FUSE_MACROS_H
 
+#include <cstddef>
 #include <memory>
+#include <new>
 #include <utility>
 #include <string>
 
@@ -70,9 +72,60 @@
  *
  * This function is called internally by the SMART_PTR_DEFINITIONS_WITH_EIGEN below. You only need to call this
  * function manually if the class or struct is not adding the smart pointer definitions.
+ *
+ * With C++17 aligned new (__cpp_aligned_new), new-expressions and std::allocator honour alignof(T), so Eigen defines
+ * EIGEN_MAKE_ALIGNED_OPERATOR_NEW as empty. However, code that allocates raw memory with ::operator new(sizeof(T)) and
+ * constructs T in place still only gets __STDCPP_DEFAULT_NEW_ALIGNMENT__ (16 bytes on x86-64), which is not enough
+ * for fixed-size Eigen members when AVX is enabled (32 bytes). Boost.Serialization does that when it deserializes a
+ * pointer (see boost::archive::detail::heap_allocation), unless T has a class-specific operator new, so we always
+ * define one, which allocates with the largest alignment Eigen may require, like EIGEN_MAKE_ALIGNED_OPERATOR_NEW.
  */
 #if __cpp_aligned_new
-  #define FUSE_MAKE_ALIGNED_OPERATOR_NEW()
+  #define __FUSE_ALIGNED_NEW_ALIGNMENT \
+    std::align_val_t{ EIGEN_MAX_ALIGN_BYTES > __STDCPP_DEFAULT_NEW_ALIGNMENT__ ? \
+                      EIGEN_MAX_ALIGN_BYTES : __STDCPP_DEFAULT_NEW_ALIGNMENT__ }
+
+  #define FUSE_MAKE_ALIGNED_OPERATOR_NEW() \
+    static void* operator new(std::size_t size) \
+    { \
+      return ::operator new(size, __FUSE_ALIGNED_NEW_ALIGNMENT); \
+    } \
+    static void* operator new[](std::size_t size) \
+    { \
+      return ::operator new[](size, __FUSE_ALIGNED_NEW_ALIGNMENT); \
+    } \
+    static void* operator new(std::size_t size, const std::nothrow_t& tag) noexcept \
+    { \
+      return ::operator new(size, __FUSE_ALIGNED_NEW_ALIGNMENT, tag); \
+    } \
+    static void* operator new(std::size_t size, void* ptr) noexcept \
+    { \
+      return ::operator new(size, ptr); \
+    } \
+    static void* operator new[](std::size_t size, void* ptr) noexcept \
+    { \
+      return ::operator new[](size, ptr); \
+    } \
+    static void operator delete(void* ptr) noexcept \
+    { \
+      ::operator delete(ptr, __FUSE_ALIGNED_NEW_ALIGNMENT); \
+    } \
+    static void operator delete[](void* ptr) noexcept \
+    { \
+      ::operator delete[](ptr, __FUSE_ALIGNED_NEW_ALIGNMENT); \
+    } \
+    static void operator delete(void* ptr, const std::nothrow_t& tag) noexcept \
+    { \
+      ::operator delete(ptr, __FUSE_ALIGNED_NEW_ALIGNMENT, tag); \
+    } \
+    static void operator delete(void* memory, void* ptr) noexcept \
+    { \
+      ::operator delete(memory, ptr); \
+    } \
+    static void operator delete[](void* memory, void* ptr) noexcept \
+    { \
+      ::operator delete[](memory, ptr); \
+    }
 #else
   #define FUSE_MAKE_ALIGNED_OPERATOR_NEW() EIGEN_MAKE_ALIGNED_OPERATOR_NEW
 #endif
@@ -100,6 +153,7 @@
  */
 #if __cpp_aligned_new
   #define FUSE_SMART_PTR_DEFINITIONS_WITH_EIGEN(...) \
+    FUSE_MAKE_ALIGNED_OPERATOR_NEW() \
     FUSE_SMART_PTR_DEFINITIONS(__VA_ARGS__)
 #else
   #define FUSE_SMART_PTR_DEFINITIONS_WITH_EIGEN(...) \

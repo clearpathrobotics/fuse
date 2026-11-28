@@ -64,20 +64,8 @@
 // Required by __MAKE_SHARED_ALIGNED_DEFINITION, that uses Eigen::aligned_allocator<T>().
 #include <Eigen/Core>
 
-/**
- * Creates a custom new() implementation that ensures memory is allocated with proper byte alignment. This should
- * be added to the public section of classes or structs that contain fixed-sized vectorable Eigen objects.
- *
- * For examples of vectorable types, see: https://eigen.tuxfamily.org/dox-devel/group__TopicFixedSizeVectorizable.html
- *
- * This function is called internally by the SMART_PTR_DEFINITIONS_WITH_EIGEN below. You only need to call this
- * function manually if the class or struct is not adding the smart pointer definitions.
- */
-#if __cpp_aligned_new
-  #define FUSE_MAKE_ALIGNED_OPERATOR_NEW()
-#else
-  #define FUSE_MAKE_ALIGNED_OPERATOR_NEW() EIGEN_MAKE_ALIGNED_OPERATOR_NEW
-#endif
+// Defines FUSE_MAKE_ALIGNED_OPERATOR_NEW(), see its documentation there.
+#include <fuse_core/fuse_macros.h>
 
 /**
  * Defines smart pointer aliases and static functions for a typical class.
@@ -102,6 +90,7 @@
  */
 #if __cpp_aligned_new
   #define SMART_PTR_DEFINITIONS_WITH_EIGEN(...) \
+    FUSE_MAKE_ALIGNED_OPERATOR_NEW() \
     SMART_PTR_DEFINITIONS(__VA_ARGS__)
 #else
   #define SMART_PTR_DEFINITIONS_WITH_EIGEN(...) \
