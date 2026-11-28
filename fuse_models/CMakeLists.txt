@@ -216,6 +216,23 @@ if(CATKIN_ENABLE_TESTING)
       CXX_STANDARD_REQUIRED YES
   )
 
+  # Constraint tests
+  #
+  # This test replaces the global operator new, so keep it in its own executable.
+  catkin_add_gtest(
+    test_unicycle_2d_state_kinematic_constraint
+    test/test_unicycle_2d_state_kinematic_constraint.cpp
+  )
+  target_link_libraries(test_unicycle_2d_state_kinematic_constraint
+    ${PROJECT_NAME}
+    ${catkin_LIBRARIES}
+  )
+  set_target_properties(test_unicycle_2d_state_kinematic_constraint
+    PROPERTIES
+      CXX_STANDARD 20
+      CXX_STANDARD_REQUIRED YES
+  )
+
   # Graph Ignition tests
   add_rostest_gtest(
     test_graph_ignition
