@@ -3,7 +3,6 @@ project(fuse_constraints)
 
 set(build_depends
   fuse_core
-  fuse_graphs
   fuse_variables
   geometry_msgs
   pluginlib
@@ -160,6 +159,7 @@ install(
 #############
 
 if(CATKIN_ENABLE_TESTING)
+  find_package(fuse_graphs REQUIRED)
   find_package(roslint REQUIRED)
   find_package(rostest REQUIRED)
 
@@ -377,10 +377,12 @@ if(CATKIN_ENABLE_TESTING)
       include
       ${catkin_INCLUDE_DIRS}
       ${CERES_INCLUDE_DIRS}
+      ${fuse_graphs_INCLUDE_DIRS}
   )
   target_link_libraries(test_marginalize_variables
     ${PROJECT_NAME}
     ${catkin_LIBRARIES}
+    ${fuse_graphs_LIBRARIES}
   )
   set_target_properties(test_marginalize_variables
     PROPERTIES
