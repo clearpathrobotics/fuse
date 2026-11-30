@@ -143,4 +143,30 @@ if(CATKIN_ENABLE_TESTING)
   set(ROSLINT_CPP_OPTS "--filter=-build/c++11,-runtime/references")
   roslint_cpp()
   roslint_add_test()
+
+  # Graph plugin creation after loading the display library like rviz does. This executable must not link any fuse
+  # plugin library, only fuse_core.
+  catkin_add_gtest(test_graph_plugin_after_loading_display
+    test/test_graph_plugin_after_loading_display.cpp
+  )
+  add_dependencies(test_graph_plugin_after_loading_display
+    ${PROJECT_NAME}
+  )
+  target_compile_definitions(test_graph_plugin_after_loading_display
+    PRIVATE
+      FUSE_VIZ_LIBRARY="$<TARGET_FILE:${PROJECT_NAME}>"
+  )
+  target_include_directories(test_graph_plugin_after_loading_display
+    SYSTEM PRIVATE
+      ${catkin_INCLUDE_DIRS}
+  )
+  target_link_libraries(test_graph_plugin_after_loading_display
+    ${fuse_core_LIBRARIES}
+    Ceres::ceres
+  )
+  set_target_properties(test_graph_plugin_after_loading_display
+    PROPERTIES
+      CXX_STANDARD 17
+      CXX_STANDARD_REQUIRED YES
+  )
 endif()
