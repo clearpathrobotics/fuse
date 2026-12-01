@@ -4,9 +4,6 @@ project(fuse_models)
 find_package(
   catkin REQUIRED
   COMPONENTS
-    # cpr_scalopus is plain CMake, not a catkin package: catkin falls back to find_package(cpr_scalopus)
-    # and reads cpr_scalopus_INCLUDE_DIRS/_LIBRARIES from its config file.
-    cpr_scalopus
     fuse_constraints
     fuse_core
     fuse_graphs
@@ -25,6 +22,8 @@ find_package(
     tf2_2d
     tf2_geometry_msgs
     tf2_ros)
+find_package(cpr_scalopus REQUIRED CONFIG)
+link_libraries(Scalopus::cpr_scalopus)
 
 find_package(Ceres REQUIRED)
 find_package(Eigen3 REQUIRED)
