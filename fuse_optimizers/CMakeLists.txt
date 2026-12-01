@@ -14,11 +14,10 @@ set(build_depends
 )
 
 find_package(catkin REQUIRED COMPONENTS
-  # cpr_scalopus is plain CMake, not a catkin package: catkin falls back to find_package(cpr_scalopus)
-  # and reads cpr_scalopus_INCLUDE_DIRS/_LIBRARIES from its config file.
-  cpr_scalopus
   ${build_depends}
 )
+find_package(cpr_scalopus REQUIRED CONFIG)
+link_libraries(Scalopus::cpr_scalopus)
 
 find_package(Ceres REQUIRED)
 
