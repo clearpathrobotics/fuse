@@ -14,6 +14,8 @@ set(build_depends
 )
 
 find_package(catkin REQUIRED COMPONENTS
+  # cpr_scalopus is plain CMake, not a catkin package: catkin falls back to find_package(cpr_scalopus)
+  # and reads cpr_scalopus_INCLUDE_DIRS/_LIBRARIES from its config file.
   cpr_scalopus
   ${build_depends}
 )
@@ -28,6 +30,7 @@ catkin_package(
   CATKIN_DEPENDS
     ${build_depends}
   DEPENDS
+    # Re-exports cpr_scalopus_INCLUDE_DIRS/_LIBRARIES to packages that depend on this one.
     cpr_scalopus
 )
 

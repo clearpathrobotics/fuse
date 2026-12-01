@@ -4,6 +4,8 @@ project(fuse_models)
 find_package(
   catkin REQUIRED
   COMPONENTS
+    # cpr_scalopus is plain CMake, not a catkin package: catkin falls back to find_package(cpr_scalopus)
+    # and reads cpr_scalopus_INCLUDE_DIRS/_LIBRARIES from its config file.
     cpr_scalopus
     fuse_constraints
     fuse_core
@@ -72,6 +74,7 @@ catkin_package(
     Boost
     CERES
     EIGEN3
+    # Re-exports cpr_scalopus_INCLUDE_DIRS/_LIBRARIES to packages that depend on this one.
     cpr_scalopus
 )
 
