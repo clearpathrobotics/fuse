@@ -23,6 +23,10 @@
   <depend>rviz</depend>
   <depend>tf2_geometry_msgs</depend>
 
+  <!-- fuse_core::GraphDeserializer loads fuse_graphs::HashGraph with pluginlib. Don't link it, see the comment in
+       test/test_graph_plugin_after_loading_display.cpp. -->
+  <exec_depend>fuse_graphs</exec_depend>
+
   <test_depend>roslint</test_depend>
 
   <export>
